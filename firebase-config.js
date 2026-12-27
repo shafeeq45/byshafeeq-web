@@ -17,7 +17,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyBSDDe3ILp-WBQdMTbU69XKsfl0q45eGx0",
+  apiKey: "AIzaSyBSDDe3IlP-WBQdMTbU69XKsfl0q45eGx0",
   authDomain: "byshafeeq-web.firebaseapp.com",
   projectId: "byshafeeq-web",
   storageBucket: "byshafeeq-web.firebasestorage.app",
