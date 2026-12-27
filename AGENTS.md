@@ -29,6 +29,7 @@ Dokumen ini menjelaskan standar teknis, struktur proyek, serta alasan pemilihan 
 - **Mudah Dikembangkan**: Struktur kartu (*card*) dan slot *placeholder* dirancang modular sehingga mudah ditambah atau diubah di kemudian hari.
 
 ## 3. Struktur File
-- `index.html` — Halaman utama profil & etalase (`Hero/Profil`, `Etalase Proyek`, `Produk & Layanan`, `Kontak & Footer`).
+- `index.html` — Halaman utama profil & etalase (`Hero/Profil`, `Etalase Proyek`, `Produk & Layanan`, `Kontak & Footer`) dengan tema Dark/Light mode modern.
+- `data.js` — Pusat data terpisah untuk profil, status fokus, daftar proyek, produk/layanan, dan tautan sosial agar mudah diperbarui.
 - `CNAME` — Konfigurasi *custom domain* GitHub Pages (`byshafeeq.me`).
 - `AGENTS.md` — Dokumentasi teknis dan panduan pengembangan.
