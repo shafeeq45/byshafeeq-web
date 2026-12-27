@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Hishfal | byshafeeq.me</title>
+  <meta name="robots" content="noindex, nofollow" />
+
+  <!-- Pre-paint theme initialization -->
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    .bg-grid-pattern {
+      background-size: 36px 36px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    }
+    .dark .bg-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="relative min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 antialiased transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+
+  <!-- Ambient Gradient Glows -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="bg-grid-pattern absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]"></div>
+    <div class="absolute -top-32 left-1/2 h-[380px] w-[680px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-cyan-400/20 via-indigo-500/15 to-transparent blur-3xl dark:from-cyan-500/15 dark:via-indigo-500/15"></div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-view" class="flex min-h-screen items-center justify-center p-6">
+    <div class="flex flex-col items-center gap-3">
+      <div class="h-9 w-9 animate-spin rounded-full border-2 border-cyan-500/30 border-t-cyan-500"></div>
+      <p class="text-sm font-medium text-slate-600 dark:text-slate-400">Memeriksa sesi login...</p>
+    </div>
+  </div>
+
+  <!-- Login View -->
+  <div id="login-view" class="hidden min-h-screen items-center justify-center p-5">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white/80 p-7 shadow-xl shadow-slate-900/5 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.03] dark:shadow-2xl dark:shadow-black/40 sm:p-8">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 font-display text-sm font-bold text-white shadow-md shadow-cyan-500/20">
+            H
+          </span>
+          <div>
+            <p class="font-display text-base font-bold text-slate-900 dark:text-white">Admin Panel</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">byshafeeq.me</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          data-theme-toggle
+          aria-label="Ubah tema"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white/80 text-slate-700 transition hover:border-cyan-500/50 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+        >
+          <svg class="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="block h-4 w-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+          </svg>
+        </button>
+      </div>
+
+      <h1 class="mt-6 font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        Masuk ke Dashboard
+      </h1>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        Kelola profil, etalase proyek, produk/layanan, dan tautan kontak langsung dari browser.
+      </p>
+
+      <!-- Access Denied Alert -->
+      <div id="auth-error" class="mt-5 hidden rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs font-medium leading-relaxed text-rose-700 dark:text-rose-300"></div>
+
+      <button
+        id="btn-google-login"
+        type="button"
+        class="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-cyan-500/35 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M21.35 11.1h-9.18v2.92h5.27c-.23 1.48-1.72 4.35-5.27 4.35-3.17 0-5.76-2.62-5.76-5.87s2.59-5.87 5.76-5.87c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.79 4.1 14.69 3.2 12.17 3.2 7.21 3.2 3.2 7.21 3.2 12.5s4.01 9.3 8.97 9.3c5.18 0 8.61-3.64 8.61-8.77 0-.59-.06-1.26-.43-1.93z"/>
+        </svg>
+        Masuk dengan Google
+      </button>
+
+      <div class="mt-6 border-t border-slate-200/70 pt-4 text-center dark:border-white/10">
+        <a href="index.html" class="text-xs font-medium text-slate-500 transition hover:text-cyan-600 dark:text-slate-400 dark:hover:text-cyan-400">
+          &larr; Kembali ke halaman publik
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard View -->
+  <div id="admin-view" class="hidden min-h-screen pb-24">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/80">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 font-display text-sm font-bold text-white shadow-md shadow-cyan-500/20">
+            H
+          </span>
+          <div>
+            <p class="font-display text-sm font-bold text-slate-900 dark:text-white sm:text-base">Admin Panel</p>
+            <p id="admin-email-badge" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-theme-toggle
+            aria-label="Ubah tema"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white/80 text-slate-700 transition hover:border-cyan-500/50 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+          >
+            <svg class="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg class="block h-4 w-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+            </svg>
+          </button>
+
+          <a
+            href="index.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/80 bg-white/80 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-cyan-500/50 hover:text-cyan-700 dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:border-cyan-400/40 dark:hover:text-white"
+          >
+            Lihat Toko
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H18m0 0v4.5M18 6l-7.5 7.5M10.5 6H7.5A1.5 1.5 0 006 7.5v9A1.5 1.5 0 007.5 18h9a1.5 1.5 0 001.5-1.5v-3"/>
+            </svg>
+          </a>
+
+          <button
+            id="btn-logout"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-500/20 dark:text-rose-300"
+          >
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 pt-6 sm:px-8">
+      <!-- Action & Status Bar -->
+      <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white/75 p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.03] md:flex-row md:items-center">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="store-status-dot" class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            <p id="store-status-text" class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+              Terhubung ke Firestore (site/store)
+            </p>
+          </div>
+          <p id="unsaved-indicator" class="mt-1 hidden text-xs font-medium text-amber-600 dark:text-amber-400">
+            Ada perubahan belum disimpan.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="btn-import-data"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300/80 bg-white/80 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-500/50 hover:text-indigo-700 dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:border-indigo-400/40 dark:hover:text-white"
+          >
+            Impor Data Awal dari data.js
+          </button>
+
+          <button
+            id="btn-save-all"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-5 py-2.5 text-xs font-semibold text-white shadow-lg shadow-cyan-500/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-cyan-500/35 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <span id="save-btn-label">Simpan Semua Perubahan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs Navigation -->
+      <div class="mt-6 flex gap-2 overflow-x-auto pb-1" role="tablist">
+        <button
+          type="button"
+          data-tab="profil"
+          class="tab-btn whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition"
+        >
+          Profil &amp; Kontak
+        </button>
+        <button
+          type="button"
+          data-tab="proyek"
+          class="tab-btn whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition"
+        >
+          Etalase Proyek <span id="count-projects" class="ml-1 rounded-full bg-white/20 px-2 py-0.5 text-xs">0</span>
+        </button>
+        <button
+          type="button"
+          data-tab="produk"
+          class="tab-btn whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition"
+        >
+          Produk &amp; Layanan <span id="count-products" class="ml-1 rounded-full bg-white/20 px-2 py-0.5 text-xs">0</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Profil & Kontak -->
+      <section id="tab-profil" class="tab-panel mt-6 space-y-6">
+        <!-- Profil & Hero -->
+        <div class="rounded-2xl border border-slate-200/80 bg-white/75 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.03] sm:p-6">
+          <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Profil &amp; Hero</h2>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Teks utama yang tampil di navbar, Hero, dan footer.</p>
+
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Nama Tampilan</label>
+              <input id="p-name" type="text" class="admin-input" placeholder="Hishfal" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Label Domain / Tag</label>
+              <input id="p-brandTag" type="text" class="admin-input" placeholder="byshafeeq.me" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Badge Atas Hero</label>
+              <input id="p-badge" type="text" class="admin-input" placeholder="Terbuka untuk eksplorasi & kolaborasi" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Peran / Tagline</label>
+              <input id="p-role" type="text" class="admin-input" placeholder="AI Explorer & Indie Builder" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Deskripsi / Bio Singkat</label>
+              <textarea id="p-bio" rows="3" class="admin-input" placeholder="Membangun proyek nyata..."></textarea>
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Label Tombol Utama (CTA 1)</label>
+              <input id="p-cta1-label" type="text" class="admin-input" placeholder="Lihat Proyek" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Link Tombol Utama (CTA 1)</label>
+              <input id="p-cta1-href" type="text" class="admin-input" placeholder="#proyek" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Label Tombol Sekunder (CTA 2)</label>
+              <input id="p-cta2-label" type="text" class="admin-input" placeholder="GitHub" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Link Tombol Sekunder (CTA 2)</label>
+              <input id="p-cta2-href" type="url" class="admin-input" placeholder="https://github.com/shafeeq45" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Kantor AI -->
+        <div class="rounded-2xl border border-slate-200/80 bg-white/75 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.03] sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Kartu Status Kantor AI</h2>
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Kartu ringkasan fokus di sisi kanan Hero.</p>
+            </div>
+            <button
+              id="btn-add-highlight"
+              type="button"
+              class="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-2 text-xs font-semibold text-cyan-700 transition hover:bg-cyan-500/20 dark:text-cyan-300"
+            >
+              + Tambah Baris Info
+            </button>
+          </div>
+
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Judul Kartu</label>
+              <input id="ai-title" type="text" class="admin-input" placeholder="Status Kantor AI" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Badge Status</label>
+              <input id="ai-statusLabel" type="text" class="admin-input" placeholder="Aktif Bereksperimen" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Fokus Saat Ini</label>
+              <input id="ai-currentFocus" type="text" class="admin-input" placeholder="Membangun web app ringan & workflow AI praktis" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Catatan Bawah Kartu</label>
+              <input id="ai-footerNote" type="text" class="admin-input" placeholder="Didokumentasikan secara terbuka untuk belajar & berbagi." />
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <p class="mb-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300">Daftar Baris Ringkasan (Highlights)</p>
+            <div id="highlights-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Tautan Sosial & Kontak -->
+        <div class="rounded-2xl border border-slate-200/80 bg-white/75 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.03] sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Tautan Sosial &amp; Kontak</h2>
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Muncul di bagian footer halaman utama.</p>
+            </div>
+            <button
+              id="btn-add-social"
+              type="button"
+              class="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-2 text-xs font-semibold text-cyan-700 transition hover:bg-cyan-500/20 dark:text-cyan-300"
+            >
+              + Tambah Tautan
+            </button>
+          </div>
+
+          <div id="socials-list" class="mt-5 space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Etalase Proyek -->
+      <section id="tab-proyek" class="tab-panel mt-6 hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Daftar Proyek</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tambah, edit, hapus, atau atur urutan tampilan proyek.</p>
+          </div>
+          <button
+            id="btn-add-project"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-cyan-500/20 transition hover:-translate-y-0.5"
+          >
+            + Tambah Proyek
+          </button>
+        </div>
+
+        <div id="projects-list" class="space-y-5"></div>
+      </section>
+
+      <!-- Tab 3: Produk & Layanan -->
+      <section id="tab-produk" class="tab-panel mt-6 hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Daftar Produk &amp; Layanan</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Kelola kartu produk digital dan jasa yang tampil di etalase.</p>
+          </div>
+          <button
+            id="btn-add-product"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-cyan-500/20 transition hover:-translate-y-0.5"
+          >
+            + Tambah Produk / Layanan
+          </button>
+        </div>
+
+        <div id="products-list" class="space-y-5"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="pointer-events-none fixed bottom-5 right-5 z-50 flex max-w-sm flex-col gap-2.5"></div>
+
+  <!-- Data Awal Statis (untuk tombol Impor 1 klik) -->
+  <script src="data.js"></script>
+
+  <!-- Admin Logic (Firebase Auth + Firestore Modular SDK v11) -->
+  <script type="module">
+    import {
+      auth,
+      googleProvider,
+      storeDocRef,
+      ADMIN_EMAIL,
+      getDoc,
+      setDoc,
+      onAuthStateChanged,
+      signInWithPopup,
+      signOut,
+    } from "./firebase-config.js";
+
+    // Styling helper untuk semua input agar konsisten di Dark & Light mode
+    const INPUT_CLASSES =
+      "w-full rounded-xl border border-slate-300/80 bg-white/90 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 dark:border-white/15 dark:bg-slate-900/80 dark:text-slate-100 dark:focus:border-cyan-400";
+
+    function applyInputClasses(root = document) {
+      root.querySelectorAll(".admin-input").forEach((el) => {
+        el.className = `admin-input ${INPUT_CLASSES}`;
+      });
+    }
+
+    const esc = (str = "") =>
+      String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function getDefaultState() {
+      if (window.SITE_DATA) return cloneData(window.SITE_DATA);
+      return {
+        profile: {
+          name: "Hishfal",
+          brandTag: "byshafeeq.me",
+          badge: "",
+          role: "",
+          bio: "",
+          primaryCta: { label: "Lihat Proyek", href: "#proyek" },
+          secondaryCta: { label: "GitHub", href: "" },
+        },
+        aiOfficeStatus: {
+          title: "Status Kantor AI",
+          statusLabel: "Aktif",
+          currentFocus: "",
+          highlights: [],
+          footerNote: "",
+        },
+        projects: [],
+        products: [],
+        socials: [],
+      };
+    }
+
+    let state = getDefaultState();
+    let activeTab = "profil";
+    let hasUnsavedChanges = false;
+
+    const loadingView = document.getElementById("loading-view");
+    const loginView = document.getElementById("login-view");
+    const adminView = document.getElementById("admin-view");
+    const authError = document.getElementById("auth-error");
+    const unsavedIndicator = document.getElementById("unsaved-indicator");
+    const storeStatusDot = document.getElementById("store-status-dot");
+    const storeStatusText = document.getElementById("store-status-text");
+
+    function setUnsaved(flag) {
+      hasUnsavedChanges = flag;
+      unsavedIndicator.classList.toggle("hidden", !flag);
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const styles = {
+        success: "border-emerald-500/40 bg-emerald-950/90 text-emerald-100 dark:bg-emerald-950/95",
+        error: "border-rose-500/40 bg-rose-950/90 text-rose-100 dark:bg-rose-950/95",
+        info: "border-cyan-500/40 bg-slate-900/95 text-cyan-100",
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs font-medium shadow-xl backdrop-blur-xl transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => el.remove(), 300);
+      }, 3800);
+    }
+
+    // Theme toggle
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        localStorage.setItem("theme", isDark ? "dark" : "light");
+      });
+    });
+
+    // Tab switching
+    function setActiveTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const isCurrent = btn.dataset.tab === tab;
+        btn.className = isCurrent
+          ? "tab-btn whitespace-nowrap rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-cyan-500/20 transition"
+          : "tab-btn whitespace-nowrap rounded-xl border border-slate-200/80 bg-white/70 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-cyan-500/40 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:text-white";
+      });
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.id !== `tab-${tab}`);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+    });
+
+    // Populate Profil & Kantor AI inputs
+    function renderProfileTab() {
+      const p = state.profile || {};
+      const ai = state.aiOfficeStatus || {};
+
+      document.getElementById("p-name").value = p.name || "";
+      document.getElementById("p-brandTag").value = p.brandTag || "";
+      document.getElementById("p-badge").value = p.badge || "";
+      document.getElementById("p-role").value = p.role || "";
+      document.getElementById("p-bio").value = p.bio || "";
+      document.getElementById("p-cta1-label").value = p.primaryCta?.label || "";
+      document.getElementById("p-cta1-href").value = p.primaryCta?.href || "";
+      document.getElementById("p-cta2-label").value = p.secondaryCta?.label || "";
+      document.getElementById("p-cta2-href").value = p.secondaryCta?.href || "";
+
+      document.getElementById("ai-title").value = ai.title || "";
+      document.getElementById("ai-statusLabel").value = ai.statusLabel || "";
+      document.getElementById("ai-currentFocus").value = ai.currentFocus || "";
+      document.getElementById("ai-footerNote").value = ai.footerNote || "";
+
+      renderHighlightsList();
+      renderSocialsList();
+      applyInputClasses(document.getElementById("tab-profil"));
+    }
+
+    function renderHighlightsList() {
+      const container = document.getElementById("highlights-list");
+      const list = state.aiOfficeStatus.highlights || [];
+      if (!list.length) {
+        container.innerHTML = `<p class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500 dark:border-white/15 dark:text-slate-400">Belum ada baris ringkasan. Klik "+ Tambah Baris Info".</p>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map(
+          (item, i) => `
+        <div class="grid gap-2.5 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3 dark:border-white/10 dark:bg-white/[0.02] sm:grid-cols-12 sm:items-center">
+          <div class="sm:col-span-5">
+            <input type="text" data-hl-idx="${i}" data-hl-field="label" value="${esc(item.label)}" placeholder="Label (mis. Fokus Utama)" class="admin-input" />
+          </div>
+          <div class="sm:col-span-6">
+            <input type="text" data-hl-idx="${i}" data-hl-field="value" value="${esc(item.value)}" placeholder="Isi (mis. AI Tools & Micro-Apps)" class="admin-input" />
+          </div>
+          <div class="flex justify-end sm:col-span-1">
+            <button type="button" data-hl-del="${i}" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-300">
+              Hapus
+            </button>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+
+      applyInputClasses(container);
+
+      container.querySelectorAll("[data-hl-idx]").forEach((input) => {
+        input.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.hlIdx);
+          const field = e.target.dataset.hlField;
+          state.aiOfficeStatus.highlights[idx][field] = e.target.value;
+          setUnsaved(true);
+        });
+      });
+
+      container.querySelectorAll("[data-hl-del]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.currentTarget.dataset.hlDel);
+          state.aiOfficeStatus.highlights.splice(idx, 1);
+          setUnsaved(true);
+          renderHighlightsList();
+        });
+      });
+    }
+
+    function renderSocialsList() {
+      const container = document.getElementById("socials-list");
+      const list = state.socials || [];
+      if (!list.length) {
+        container.innerHTML = `<p class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500 dark:border-white/15 dark:text-slate-400">Belum ada tautan sosial. Klik "+ Tambah Tautan".</p>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map(
+          (item, i) => `
+        <div class="grid gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5 dark:border-white/10 dark:bg-white/[0.02] sm:grid-cols-12 sm:items-end">
+          <div class="sm:col-span-3">
+            <label class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400">Label</label>
+            <input type="text" data-soc-idx="${i}" data-soc-field="label" value="${esc(item.label)}" placeholder="GitHub / Instagram" class="admin-input" />
+          </div>
+          <div class="sm:col-span-5">
+            <label class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400">URL / mailto:</label>
+            <input type="text" data-soc-idx="${i}" data-soc-field="href" value="${esc(item.href)}" placeholder="https://..." class="admin-input" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400">Ikon</label>
+            <select data-soc-idx="${i}" data-soc-field="icon" class="admin-input">
+              <option value="github" ${item.icon === "github" ? "selected" : ""}>GitHub</option>
+              <option value="link" ${item.icon === "link" ? "selected" : ""}>Link</option>
+              <option value="mail" ${item.icon === "mail" ? "selected" : ""}>Email</option>
+            </select>
+          </div>
+          <div class="flex justify-end sm:col-span-2">
+            <button type="button" data-soc-del="${i}" class="w-full rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-300">
+              Hapus
+            </button>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+
+      applyInputClasses(container);
+
+      container.querySelectorAll("[data-soc-idx]").forEach((el) => {
+        el.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.socIdx);
+          const field = e.target.dataset.socField;
+          state.socials[idx][field] = e.target.value;
+          setUnsaved(true);
+        });
+      });
+
+      container.querySelectorAll("[data-soc-del]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.currentTarget.dataset.socDel);
+          state.socials.splice(idx, 1);
+          setUnsaved(true);
+          renderSocialsList();
+        });
+      });
+    }
+
+    // Bind static profile inputs
+    function bindProfileStaticInputs() {
+      const bind = (id, setter) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          setter(e.target.value);
+          setUnsaved(true);
+        });
+      };
+
+      bind("p-name", (v) => (state.profile.name = v));
+      bind("p-brandTag", (v) => (state.profile.brandTag = v));
+      bind("p-badge", (v) => (state.profile.badge = v));
+      bind("p-role", (v) => (state.profile.role = v));
+      bind("p-bio", (v) => (state.profile.bio = v));
+      bind("p-cta1-label", (v) => {
+        state.profile.primaryCta = state.profile.primaryCta || {};
+        state.profile.primaryCta.label = v;
+      });
+      bind("p-cta1-href", (v) => {
+        state.profile.primaryCta = state.profile.primaryCta || {};
+        state.profile.primaryCta.href = v;
+      });
+      bind("p-cta2-label", (v) => {
+        state.profile.secondaryCta = state.profile.secondaryCta || {};
+        state.profile.secondaryCta.label = v;
+      });
+      bind("p-cta2-href", (v) => {
+        state.profile.secondaryCta = state.profile.secondaryCta || {};
+        state.profile.secondaryCta.href = v;
+      });
+
+      bind("ai-title", (v) => (state.aiOfficeStatus.title = v));
+      bind("ai-statusLabel", (v) => (state.aiOfficeStatus.statusLabel = v));
+      bind("ai-currentFocus", (v) => (state.aiOfficeStatus.currentFocus = v));
+      bind("ai-footerNote", (v) => (state.aiOfficeStatus.footerNote = v));
+    }
+
+    // Render Projects Tab
+    function renderProjectsTab() {
+      const container = document.getElementById("projects-list");
+      const list = state.projects || [];
+      document.getElementById("count-projects").textContent = list.length;
+
+      if (!list.length) {
+        container.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 bg-white/50 p-10 text-center text-sm text-slate-500 dark:border-white/15 dark:bg-white/[0.02] dark:text-slate-400">Belum ada proyek. Klik "+ Tambah Proyek" untuk menambahkan.</div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map(
+          (proj, i) => `
+        <div class="rounded-2xl border border-slate-200/80 bg-white/75 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.03] sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-4 dark:border-white/10">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/15 font-display text-xs font-bold text-cyan-700 dark:text-cyan-300">#${i + 1}</span>
+              <h3 class="font-display text-base font-bold text-slate-900 dark:text-white">${esc(proj.title || "Proyek Baru")}</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-proj-move="${i}" data-dir="-1" ${i === 0 ? "disabled" : ""} class="rounded-lg border border-slate-300/80 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-cyan-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/5 dark:text-slate-200">
+                ↑ Naik
+              </button>
+              <button type="button" data-proj-move="${i}" data-dir="1" ${i === list.length - 1 ? "disabled" : ""} class="rounded-lg border border-slate-300/80 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-cyan-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/5 dark:text-slate-200">
+                ↓ Turun
+              </button>
+              <button type="button" data-proj-del="${i}" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-300">
+                Hapus
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Judul Proyek</label>
+              <input type="text" data-proj-idx="${i}" data-proj-field="title" value="${esc(proj.title)}" placeholder="Nama Proyek" class="admin-input" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Status</label>
+              <select data-proj-idx="${i}" data-proj-field="status" class="admin-input">
+                <option value="Live" ${proj.status === "Live" ? "selected" : ""}>Live</option>
+                <option value="Segera Hadir" ${proj.status === "Segera Hadir" ? "selected" : ""}>Segera Hadir</option>
+                <option value="Beta" ${proj.status === "Beta" ? "selected" : ""}>Beta</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Deskripsi</label>
+              <textarea rows="2" data-proj-idx="${i}" data-proj-field="description" placeholder="Deskripsi singkat proyek..." class="admin-input">${esc(proj.description)}</textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tech Stack (pisahkan dengan koma)</label>
+              <input type="text" data-proj-idx="${i}" data-proj-field="techStack" value="${esc((proj.techStack || []).join(", "))}" placeholder="HTML5, Tailwind CSS, Vanilla JS" class="admin-input" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">URL Thumbnail (opsional — kosongkan untuk preview otomatis)</label>
+              <input type="url" data-proj-idx="${i}" data-proj-field="thumbnail" value="${esc(proj.thumbnail)}" placeholder="https://... atau assets/demo.png" class="admin-input" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Warna Aksen</label>
+              <select data-proj-idx="${i}" data-proj-field="accent" class="admin-input">
+                <option value="cyan" ${proj.accent === "cyan" ? "selected" : ""}>Cyan</option>
+                <option value="indigo" ${proj.accent === "indigo" ? "selected" : ""}>Indigo</option>
+                <option value="emerald" ${proj.accent === "emerald" ? "selected" : ""}>Emerald</option>
+                <option value="violet" ${proj.accent === "violet" ? "selected" : ""}>Violet</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Ikon Preview</label>
+              <select data-proj-idx="${i}" data-proj-field="icon" class="admin-input">
+                <option value="wallet" ${proj.icon === "wallet" ? "selected" : ""}>Wallet</option>
+                <option value="sparkles" ${proj.icon === "sparkles" ? "selected" : ""}>Sparkles</option>
+                <option value="code" ${proj.icon === "code" ? "selected" : ""}>Code</option>
+                <option value="layers" ${proj.icon === "layers" ? "selected" : ""}>Layers</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">URL Demo</label>
+              <input type="url" data-proj-idx="${i}" data-proj-field="demoUrl" value="${esc(proj.demoUrl)}" placeholder="https://..." class="admin-input" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">URL GitHub</label>
+              <input type="url" data-proj-idx="${i}" data-proj-field="githubUrl" value="${esc(proj.githubUrl)}" placeholder="https://github.com/..." class="admin-input" />
+            </div>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+
+      applyInputClasses(container);
+
+      container.querySelectorAll("[data-proj-idx]").forEach((el) => {
+        el.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.projIdx);
+          const field = e.target.dataset.projField;
+          if (field === "techStack") {
+            state.projects[idx].techStack = e.target.value
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean);
+          } else {
+            state.projects[idx][field] = e.target.value;
+          }
+          setUnsaved(true);
+        });
+      });
+
+      container.querySelectorAll("[data-proj-move]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.currentTarget.dataset.projMove);
+          const dir = Number(e.currentTarget.dataset.dir);
+          const target = idx + dir;
+          if (target < 0 || target >= state.projects.length) return;
+          [state.projects[idx], state.projects[target]] = [state.projects[target], state.projects[idx]];
+          setUnsaved(true);
+          renderProjectsTab();
+        });
+      });
+
+      container.querySelectorAll("[data-proj-del]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.currentTarget.dataset.projDel);
+          const name = state.projects[idx]?.title || "proyek ini";
+          if (!confirm(`Hapus proyek "${name}"?`)) return;
+          state.projects.splice(idx, 1);
+          setUnsaved(true);
+          renderProjectsTab();
+        });
+      });
+    }
+
+    // Render Products Tab
+    function renderProductsTab() {
+      const container = document.getElementById("products-list");
+      const list = state.products || [];
+      document.getElementById("count-products").textContent = list.length;
+
+      if (!list.length) {
+        container.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 bg-white/50 p-10 text-center text-sm text-slate-500 dark:border-white/15 dark:bg-white/[0.02] dark:text-slate-400">Belum ada produk atau layanan. Klik "+ Tambah Produk / Layanan".</div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map(
+          (prod, i) => `
+        <div class="rounded-2xl border border-slate-200/80 bg-white/75 p-5 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.03] sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-4 dark:border-white/10">
+            <div class="flex items-center gap-2.5">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/15 font-display text-xs font-bold text-indigo-700 dark:text-indigo-300">#${i + 1}</span>
+              <h3 class="font-display text-base font-bold text-slate-900 dark:text-white">${esc(prod.title || "Produk / Layanan Baru")}</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-prod-move="${i}" data-dir="-1" ${i === 0 ? "disabled" : ""} class="rounded-lg border border-slate-300/80 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/5 dark:text-slate-200">
+                ↑ Naik
+              </button>
+              <button type="button" data-prod-move="${i}" data-dir="1" ${i === list.length - 1 ? "disabled" : ""} class="rounded-lg border border-slate-300/80 bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/5 dark:text-slate-200">
+                ↓ Turun
+              </button>
+              <button type="button" data-prod-del="${i}" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-300">
+                Hapus
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Judul Produk / Layanan</label>
+              <input type="text" data-prod-idx="${i}" data-prod-field="title" value="${esc(prod.title)}" placeholder="Nama Produk / Layanan" class="admin-input" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Status</label>
+              <select data-prod-idx="${i}" data-prod-field="status" class="admin-input">
+                <option value="Segera Hadir" ${prod.status === "Segera Hadir" ? "selected" : ""}>Segera Hadir</option>
+                <option value="Live" ${prod.status === "Live" ? "selected" : ""}>Live</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Deskripsi</label>
+              <textarea rows="2" data-prod-idx="${i}" data-prod-field="description" placeholder="Deskripsi manfaat produk/layanan..." class="admin-input">${esc(prod.description)}</textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tags (pisahkan dengan koma)</label>
+              <input type="text" data-prod-idx="${i}" data-prod-field="tags" value="${esc((prod.tags || []).join(", "))}" placeholder="Panduan, Prompt Template, Pemula" class="admin-input" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Warna Aksen</label>
+              <select data-prod-idx="${i}" data-prod-field="accent" class="admin-input">
+                <option value="indigo" ${prod.accent === "indigo" ? "selected" : ""}>Indigo</option>
+                <option value="cyan" ${prod.accent === "cyan" ? "selected" : ""}>Cyan</option>
+                <option value="emerald" ${prod.accent === "emerald" ? "selected" : ""}>Emerald</option>
+                <option value="violet" ${prod.accent === "violet" ? "selected" : ""}>Violet</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Ikon</label>
+              <select data-prod-idx="${i}" data-prod-field="icon" class="admin-input">
+                <option value="sparkles" ${prod.icon === "sparkles" ? "selected" : ""}>Sparkles</option>
+                <option value="layers" ${prod.icon === "layers" ? "selected" : ""}>Layers</option>
+                <option value="wallet" ${prod.icon === "wallet" ? "selected" : ""}>Wallet</option>
+                <option value="code" ${prod.icon === "code" ? "selected" : ""}>Code</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">Label Tombol Aksi (opsional)</label>
+              <input type="text" data-prod-idx="${i}" data-prod-field="actionLabel" value="${esc(prod.actionLabel)}" placeholder="Lihat Detail / Pesan Sekarang" class="admin-input" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">URL Tombol Aksi (opsional)</label>
+              <input type="url" data-prod-idx="${i}" data-prod-field="actionUrl" value="${esc(prod.actionUrl)}" placeholder="https://..." class="admin-input" />
+            </div>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+
+      applyInputClasses(container);
+
+      container.querySelectorAll("[data-prod-idx]").forEach((el) => {
+        el.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.prodIdx);
+          const field = e.target.dataset.prodField;
+          if (field === "tags") {
+            state.products[idx].tags = e.target.value
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean);
+          } else {
+            state.products[idx][field] = e.target.value;
+          }
+          setUnsaved(true);
+        });
+      });
+
+      container.querySelectorAll("[data-prod-move]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.currentTarget.dataset.prodMove);
+          const dir = Number(e.currentTarget.dataset.dir);
+          const target = idx + dir;
+          if (target < 0 || target >= state.products.length) return;
+          [state.products[idx], state.products[target]] = [state.products[target], state.products[idx]];
+          setUnsaved(true);
+          renderProductsTab();
+        });
+      });
+
+      container.querySelectorAll("[data-prod-del]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const idx = Number(e.currentTarget.dataset.prodDel);
+          const name = state.products[idx]?.title || "produk ini";
+          if (!confirm(`Hapus "${name}"?`)) return;
+          state.products.splice(idx, 1);
+          setUnsaved(true);
+          renderProductsTab();
+        });
+      });
+    }
+
+    function renderAllTabs() {
+      renderProfileTab();
+      renderProjectsTab();
+      renderProductsTab();
+      setActiveTab(activeTab);
+    }
+
+    // Add Buttons
+    document.getElementById("btn-add-highlight").addEventListener("click", () => {
+      state.aiOfficeStatus.highlights = state.aiOfficeStatus.highlights || [];
+      state.aiOfficeStatus.highlights.push({ label: "", value: "" });
+      setUnsaved(true);
+      renderHighlightsList();
+    });
+
+    document.getElementById("btn-add-social").addEventListener("click", () => {
+      state.socials = state.socials || [];
+      state.socials.push({ label: "", href: "", icon: "link" });
+      setUnsaved(true);
+      renderSocialsList();
+    });
+
+    document.getElementById("btn-add-project").addEventListener("click", () => {
+      state.projects = state.projects || [];
+      state.projects.push({
+        title: "",
+        status: "Live",
+        description: "",
+        techStack: [],
+        thumbnail: "",
+        accent: "cyan",
+        icon: "code",
+        demoUrl: "",
+        githubUrl: "",
+      });
+      setUnsaved(true);
+      renderProjectsTab();
+    });
+
+    document.getElementById("btn-add-product").addEventListener("click", () => {
+      state.products = state.products || [];
+      state.products.push({
+        title: "",
+        status: "Segera Hadir",
+        description: "",
+        tags: [],
+        accent: "indigo",
+        icon: "sparkles",
+        actionLabel: "",
+        actionUrl: "",
+      });
+      setUnsaved(true);
+      renderProductsTab();
+    });
+
+    // Save to Firestore
+    async function saveToFirestore(customToast) {
+      const btn = document.getElementById("btn-save-all");
+      const label = document.getElementById("save-btn-label");
+      btn.disabled = true;
+      label.textContent = "Menyimpan...";
+
+      try {
+        await setDoc(storeDocRef, cloneData(state));
+        setUnsaved(false);
+        storeStatusDot.className = "h-2 w-2 rounded-full bg-emerald-500";
+        storeStatusText.textContent = "Tersimpan di Firestore (site/store)";
+        showToast(customToast || "Semua perubahan berhasil disimpan ke Firestore!", "success");
+      } catch (err) {
+        console.error("Gagal menyimpan ke Firestore:", err);
+        showToast(`Gagal menyimpan: ${err?.message || "Periksa Firestore Security Rules"}`, "error");
+      } finally {
+        btn.disabled = false;
+        label.textContent = "Simpan Semua Perubahan";
+      }
+    }
+
+    document.getElementById("btn-save-all").addEventListener("click", () => saveToFirestore());
+
+    // Impor Data Awal dari data.js (1 klik langsung salin ke Firestore)
+    document.getElementById("btn-import-data").addEventListener("click", async () => {
+      if (!window.SITE_DATA) {
+        showToast("File data.js tidak ditemukan atau kosong.", "error");
+        return;
+      }
+      const ok = confirm(
+        "Impor semua data awal dari data.js ke Firestore (site/store)? Data yang ada di Firestore saat ini akan ditimpa."
+      );
+      if (!ok) return;
+
+      state = cloneData(window.SITE_DATA);
+      renderAllTabs();
+      await saveToFirestore("Data awal dari data.js berhasil diimpor & disimpan ke Firestore!");
+    });
+
+    // Load data from Firestore after admin login
+    async function loadStoreFromFirestore() {
+      try {
+        const snap = await getDoc(storeDocRef);
+        if (snap.exists()) {
+          state = cloneData({ ...getDefaultState(), ...snap.data() });
+          storeStatusDot.className = "h-2 w-2 rounded-full bg-emerald-500";
+          storeStatusText.textContent = "Terhubung ke Firestore (site/store)";
+          setUnsaved(false);
+        } else {
+          state = getDefaultState();
+          storeStatusDot.className = "h-2 w-2 rounded-full bg-amber-500";
+          storeStatusText.textContent = "Firestore masih kosong — klik 'Impor Data Awal dari data.js' untuk mengisi";
+          setUnsaved(true);
+        }
+      } catch (err) {
+        console.error("Gagal memuat Firestore:", err);
+        state = getDefaultState();
+        storeStatusDot.className = "h-2 w-2 rounded-full bg-rose-500";
+        storeStatusText.textContent = "Gagal membaca Firestore (memuat draft dari data.js)";
+        showToast(`Gagal membaca Firestore: ${err?.message || err}`, "error");
+      }
+      renderAllTabs();
+    }
+
+    // Auth Actions
+    const btnLogin = document.getElementById("btn-google-login");
+    btnLogin.addEventListener("click", async () => {
+      authError.classList.add("hidden");
+      btnLogin.disabled = true;
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        console.error("Login gagal:", err);
+        authError.textContent = `Login gagal: ${err?.message || err}`;
+        authError.classList.remove("hidden");
+      } finally {
+        btnLogin.disabled = false;
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      if (hasUnsavedChanges && !confirm("Ada perubahan yang belum disimpan. Yakin ingin keluar?")) {
+        return;
+      }
+      await signOut(auth);
+      showToast("Berhasil keluar.", "info");
+    });
+
+    // Init static bindings once
+    bindProfileStaticInputs();
+
+    // Auth State Observer
+    onAuthStateChanged(auth, async (user) => {
+      loadingView.classList.add("hidden");
+
+      if (!user) {
+        adminView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        loginView.classList.add("flex");
+        return;
+      }
+
+      const email = (user.email || "").toLowerCase();
+      if (email !== ADMIN_EMAIL.toLowerCase()) {
+        await signOut(auth);
+        adminView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        loginView.classList.add("flex");
+        authError.textContent = `Akses ditolak: akun "${user.email || "tidak dikenal"}" bukan admin yang diizinkan.`;
+        authError.classList.remove("hidden");
+        return;
+      }
+
+      // Verified Admin
+      authError.classList.add("hidden");
+      loginView.classList.add("hidden");
+      loginView.classList.remove("flex");
+      adminView.classList.remove("hidden");
+      document.getElementById("admin-email-badge").textContent = user.email;
+
+      await loadStoreFromFirestore();
+    });
+  </script>
+</body>
+</html>

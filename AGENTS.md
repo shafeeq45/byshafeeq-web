@@ -5,7 +5,8 @@ Dokumen ini menjelaskan standar teknis, struktur proyek, serta alasan pemilihan 
 ## 1. Stack Teknologi
 - **HTML5 Semantik**
 - **Tailwind CSS (via CDN)**
-- **Vanilla JavaScript (ES6+)**
+- **Vanilla JavaScript (ES6+ & ES Modules)**
+- **Firebase Web Modular SDK v11 (via CDN `gstatic.com`)** — Authentication (Google Sign-In) & Cloud Firestore
 - **GitHub Pages + Custom Domain (`CNAME`)**
 
 ## 2. Alasan Teknis Pemilihan Stack
@@ -29,7 +30,13 @@ Dokumen ini menjelaskan standar teknis, struktur proyek, serta alasan pemilihan 
 - **Mudah Dikembangkan**: Struktur kartu (*card*) dan slot *placeholder* dirancang modular sehingga mudah ditambah atau diubah di kemudian hari.
 
 ## 3. Struktur File
-- `index.html` — Halaman utama profil & etalase (`Hero/Profil`, `Etalase Proyek`, `Produk & Layanan`, `Kontak & Footer`) dengan tema Dark/Light mode modern.
-- `data.js` — Pusat data terpisah untuk profil, status fokus, daftar proyek, produk/layanan, dan tautan sosial agar mudah diperbarui.
+- `index.html` — Halaman utama publik profil & etalase (`Hero/Profil`, `Etalase Proyek`, `Produk & Layanan`, `Kontak & Footer`) dengan tema Dark/Light mode modern. Membaca data live dari Firestore `site/store` dengan fallback otomatis ke `data.js`.
+- `admin.html` — Halaman admin mandiri (tanpa tautan dari halaman publik) untuk mengelola profil, Status Kantor AI, proyek, produk/layanan, dan tautan kontak langsung dari browser menggunakan Google Auth (dibatasi ke `ADMIN_EMAIL`) dan Firestore.
+- `firebase-config.js` — Inisialisasi Firebase Modular SDK v11 (App, Auth, Firestore), konstanta `ADMIN_EMAIL`, serta referensi dokumen tunggal `site/store`.
+- `data.js` — Data statis awal sekaligus fallback otomatis jika Firestore kosong atau koneksi gagal, serta sumber fitur impor 1 klik di `admin.html`.
 - `CNAME` — Konfigurasi *custom domain* GitHub Pages (`byshafeeq.me`).
 - `AGENTS.md` — Dokumentasi teknis dan panduan pengembangan.
+
+## 4. Arsitektur Data Firestore
+- **Dokumen Tunggal**: `site/store` menyimpan objek dengan struktur identik dengan `window.SITE_DATA` pada `data.js` (`profile`, `aiOfficeStatus`, `projects`, `products`, `socials`).
+- **Akses Publik vs Admin**: Halaman publik (`index.html`) hanya melakukan operasi baca (`getDoc`), sedangkan operasi tulis (`setDoc`) hanya dilakukan melalui `admin.html` setelah verifikasi email admin.
